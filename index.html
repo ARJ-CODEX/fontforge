@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FontForge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="hamburger" class="icon-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="drawer">☰</button>
+  <button id="backBtn" class="btn ghost small" aria-label="Go back to the previous view" disabled>← Back</button>
+  <img src="icon-192.png" alt="" class="logo">
+  <div class="titles"><h1>FontForge</h1><p>Linux font manager by A.R.J</p></div>
+  <div class="top-actions">
+    <button id="installBtn" class="btn primary">Install font…</button>
+    <button id="refreshBtn" class="btn ghost">Refresh</button>
+    <button id="cancelBtn" class="btn danger" hidden>Cancel</button>
+  </div>
+</header>
+
+<nav id="drawer" class="drawer" aria-label="Main navigation" hidden>
+  <div class="drawer-head"><span>FontForge</span>
+    <button id="drawerClose" class="icon-btn" aria-label="Close navigation menu">✕</button></div>
+  <button class="nav-item" data-view="library">Font Library</button>
+  <button class="nav-item" data-view="preview">Preview &amp; Details</button>
+  <button class="nav-item" data-view="duplicates">Duplicates</button>
+  <button class="nav-item" data-view="favorites">Favorites</button>
+  <button class="nav-item" data-view="guide">Guide</button>
+  <button class="nav-item" data-view="settings">Settings</button>
+  <button class="nav-item" data-view="pro">Pro &amp; Sponsor</button>
+  <p class="drawer-foot">FORGE · A.R.J<br><span id="sourceNote"></span></p>
+</nav>
+<div id="scrim" class="scrim" hidden></div>
+
+<main id="main" tabindex="-1">
+  <div id="fatalAlert" class="alert" hidden>
+    <h2>Font list unavailable</h2>
+    <p id="fatalText"></p>
+    <p class="muted small">FontForge fails closed in this state: no font data is invented, and install,
+      remove, and export stay disabled until fc-list works. Press Refresh after fixing the problem.</p>
+  </div>
+
+  <section id="view-library" class="view">
+    <div class="cards" id="statCards"></div>
+    <div class="panel">
+      <div class="panel-head"><h2>Installed fonts</h2><span class="muted" id="listCount"></span></div>
+      <div class="row-gap wrap">
+        <input id="search" type="search" placeholder="Search family, style, or file" aria-label="Search fonts">
+        <label class="sr" for="scopeFilter">Scope filter</label>
+        <select id="scopeFilter" aria-label="Scope filter">
+          <option value="all">All scopes</option><option value="user">User fonts</option>
+          <option value="system">System fonts</option><option value="other">Other locations</option>
+        </select>
+        <label class="sr" for="formatFilter">Format filter</label>
+        <select id="formatFilter" aria-label="Format filter"><option value="all">All formats</option></select>
+        <label class="sr" for="sortSelect">Sort order</label>
+        <select id="sortSelect" aria-label="Sort order">
+          <option value="family">Sort: family</option><option value="scope">Sort: scope</option>
+          <option value="size-desc">Sort: largest file</option><option value="size-asc">Sort: smallest file</option>
+        </select>
+      </div>
+      <div class="row-gap wrap">
+        <button class="btn ghost small" id="exportText">Export list (text)</button>
+        <button class="btn ghost small" id="exportJson">Export list (JSON)</button>
+        <span class="muted small" id="userDirNote"></span>
+      </div>
+      <div id="fontList"><p class="muted">Loading fonts…</p></div>
+      <div class="row-gap" id="moreRow" hidden>
+        <button class="btn ghost" id="showMore">Show more fonts</button>
+        <span class="muted small" id="moreNote"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-preview" class="view" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2 id="previewTitle">Preview</h2>
+        <button class="btn ghost small" data-goto="library">Back to library</button></div>
+      <p class="muted" id="previewHint">Select a font in the library to preview it here with your own text.</p>
+      <div class="row-gap wrap">
+        <label class="field"><span>Preview text</span>
+          <textarea id="previewText" maxlength="200" aria-label="Preview text"></textarea></label>
+      </div>
+      <div class="row-gap wrap">
+        <label class="field"><span>Size: <output id="sizeOut"></output></span>
+          <input id="previewSize" type="range" min="12" max="120" step="1" aria-label="Preview size in pixels"></label>
+        <label class="field"><span>Weight</span>
+          <select id="previewWeight" aria-label="Preview weight">
+            <option value="100">100 Thin</option><option value="200">200 ExtraLight</option>
+            <option value="300">300 Light</option><option value="400" selected>400 Regular</option>
+            <option value="500">500 Medium</option><option value="600">600 SemiBold</option>
+            <option value="700">700 Bold</option><option value="800">800 ExtraBold</option>
+            <option value="900">900 Black</option>
+          </select></label>
+        <label class="check"><input type="checkbox" id="previewItalic"> Italic</label>
+      </div>
+      <div class="preview-big" id="previewBig" aria-label="Large font preview"></div>
+      <div class="preview-sizes" id="previewSizes"></div>
+    </div>
+    <div class="panel" id="detailPanel" hidden></div>
+  </section>
+
+  <section id="view-duplicates" class="view" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>Duplicate families</h2><span class="muted" id="dupCount"></span></div>
+      <p class="muted small">A duplicate group is the same family and style provided by more than one
+        file. Different styles of one family (for example Regular and Bold) are not duplicates.
+        FontForge reports duplicates only; it never deletes system fonts. To resolve a duplicate,
+        remove a user-installed copy from Preview &amp; Details, or manage system packages yourself.</p>
+      <div id="dupList"><p class="muted">Loading…</p></div>
+    </div>
+  </section>
+
+  <section id="view-favorites" class="view" hidden>
+    <div class="panel">
+      <div class="panel-head"><h2>Favorite families</h2><span class="muted" id="favCount"></span></div>
+      <p class="muted small">Favorites are stored on this device only. Use the star button on any font
+        in the library to add or remove its family.</p>
+      <div id="favList"><p class="muted">Loading…</p></div>
+    </div>
+  </section>
+
+  <section id="view-guide" class="view" hidden>
+    <div class="panel"><h2>Guide</h2><div id="guideBody"></div></div>
+  </section>
+
+  <section id="view-settings" class="view" hidden>
+    <div class="panel"><h2>Settings</h2>
+      <label class="check block"><input type="checkbox" id="optMotion"> Reduce motion (disable animations)</label>
+      <p class="muted small">Preview text, size, weight, favorites, and this setting are saved on this
+        device only. FontForge works fully offline and sends no telemetry.</p>
+      <div class="row-gap"><button class="btn primary" id="saveSettings">Save settings</button>
+        <span class="muted" id="settingsMsg" role="status"></span></div>
+    </div>
+    <div class="panel"><h2>About</h2>
+      <p>FontForge 1.0.0 · FORGE brand · Owner and author: A.R.J</p>
+      <p class="muted small">Native Linux packages only (AppImage and Debian package), unsigned.
+        Verify downloads with the published SHA256SUMS.txt checksums.</p>
+      <button class="btn ghost" id="githubBtn">Official GitHub: ARJ-CODEX</button>
+    </div>
+  </section>
+
+  <section id="view-pro" class="view" hidden>
+    <div class="panel"><h2>Pro &amp; Sponsor</h2>
+      <p>FontForge is complete and free to use in this release. A paid Pro path and sponsor
+        options are planned architecture only: there is no checkout, no wallet address, and no
+        paid feature is required or simulated here.</p>
+      <p class="muted">Official details will be published by A.R.J when available. Do not pay any
+        third party claiming to sell FontForge Pro.</p>
+      <button class="btn ghost" disabled aria-disabled="true">Pro — not available yet</button>
+    </div>
+  </section>
+</main>
+
+<div id="modalWrap" class="modal-wrap" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <label id="modalInputLabel" class="field" hidden><span id="modalInputText"></span>
+      <input type="text" id="modalInput" autocomplete="off" spellcheck="false"></label>
+    <div class="row-gap end">
+      <button class="btn ghost" id="modalCancel">Cancel</button>
+      <button class="btn danger" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
