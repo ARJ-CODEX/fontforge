@@ -62,11 +62,14 @@ function extensionOf(name) {
 /* Parse `fc-list --format=%{file}\t%{family}\t%{style}\t%{fontformat}\t%{fullname}\n`.
    Malformed lines are skipped, never guessed. Output is capped. */
 function parseFcList(text, home) {
-  if (typeof text !== 'string') return [];
+  return parseFcListMeta(text, home).fonts;
+}
+function parseFcListMeta(text, home) {
+  if (typeof text !== 'string') return { fonts: [], truncated: false, total: 0 };
   const fonts = [];
   const seen = new Set();
+  let total = 0;
   for (const line of text.split('\n')) {
-    if (fonts.length >= MAX_FONTS) break;
     if (!line.trim()) continue;
     const parts = line.split('\t');
     if (parts.length < 4) continue;
@@ -80,6 +83,8 @@ function parseFcList(text, home) {
     const id = file + '|' + family + '|' + style;
     if (seen.has(id)) continue;
     seen.add(id);
+    total++;
+    if (fonts.length >= MAX_FONTS) continue; // count all, keep capped list
     fonts.push({
       id, file, family, families, style, styles,
       format: cleanText(parts[3], 40) || 'Unknown',
@@ -91,7 +96,7 @@ function parseFcList(text, home) {
   }
   fonts.sort((a, b) => collator.compare(a.family, b.family) ||
     collator.compare(a.style, b.style) || collator.compare(a.file, b.file));
-  return fonts;
+  return { fonts, truncated: total > fonts.length, total };
 }
 
 function summarize(fonts, favorites) {
@@ -249,7 +254,7 @@ function buildExportText(fonts, meta) {
 function buildExportJson(fonts, meta) {
   const m = meta || {};
   return {
-    app: 'FontForge', version: '1.0.0', owner: 'A.R.J',
+    app: 'FontForge', version: '1.0.1', owner: 'A.R.J',
     exportedAt: m.exportedAt || null,
     count: fonts.length,
     summary: summarize(fonts, m.favorites || []),
@@ -263,7 +268,7 @@ function buildExportJson(fonts, meta) {
 module.exports = {
   MAX_FONTS, MAX_FONT_BYTES, MIN_FONT_BYTES, FONT_EXTENSIONS, PREVIEW_WEIGHTS,
   DEFAULT_PREVIEW_TEXT, cleanText, userFontDirs, primaryUserFontDir, isPathInside,
-  classifyScope, extensionOf, parseFcList, summarize, duplicateGroups, duplicateKeys,
+  classifyScope, extensionOf, parseFcList, parseFcListMeta, summarize, duplicateGroups, duplicateKeys,
   filterFonts, validateFontMagic, validateFontSize, sanitizeFontFilename,
   validateSettings, validateJobId, formatBytes, buildExportText, buildExportJson,
 };

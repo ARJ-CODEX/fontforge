@@ -33,3 +33,55 @@ Removal requires typing the exact file name, checked in both the renderer (butto
 ## 8. Debian packaging staging does not fit in a small /tmp
 
 The first deb build failed in fpm with `No space left on device` because this machine's `/tmp` is a 512 MiB tmpfs and fpm stages the roughly 275 MiB unpacked app there; a second attempt with `TMPDIR` redirected into the workspace then timed out during xz compression under heavy parallel build load. Fix: build with `TMPDIR` on the workspace filesystem and allow enough time for xz under load. Lesson: packaging failures can be environment limits, not app defects — read the fpm error before changing app code, and stage large builds on a large filesystem.
+
+## Back/close law (2026-12-17, 1.0.1)
+
+- Root window close previously exited silently. The main process now intercepts `close` (`preventDefault`), asks the renderer for unsaved/running state via `window.__arjCloseState()`, merges main-process state, and shows a native Stay/Exit dialog with Stay as default/cancel. At-risk state for FontForge: a font install, removal, or cache refresh that is still running.
+- Cleanup (child processes, timers, auto-revert/restore where applicable) runs only after Exit is confirmed; a second close attempt while the dialog is open is ignored, and a renderer that does not answer within 1.5 s still gets the plain Stay/Exit prompt.
+- Lesson: never let `before-quit` cleanup double as the exit prompt — by then the window is already gone and the user had no choice. Prompt first, clean up second.
+
+## Similar-bug audit (2026-12-17, GameBoostForge patterns)
+
+- **Spawn wrapper:** `execFile` fontconfig commands killed only the
+  direct child; cancel was SIGTERM-only with no escalation. Fix:
+  `runProcess` in `engine.js` — own process group, settle on `exit`
+  after a pipe-drain grace, group SIGTERM→SIGKILL on cancel/timeout,
+  bounded awaited quit cleanup; tools resolved through absolute PATH
+  entries only.
+- **Record overwrite:** a reused `jobId` overwrote the tracking entry of
+  a running child, making it uncancellable; concurrent install/remove
+  could interleave on the same destination, and the install temp name
+  (`pid + Date.now()`) could collide. Fix: BUSY refusal on duplicate
+  jobId, install/remove mutex, random temp names, unique settings temps.
+- **CSP:** absent — no `style="..."` attributes; previews use CSSOM.
+  Regression test locks this in.
+- **Path guard:** remove already realpath-checked containment; install
+  sources are now also refused under `/proc`, `/sys`, `/dev` after
+  realpath. Traversal and symlinked-parent tests added.
+- **Read-back sampling:** install verified copy size only. Fix: SHA-256
+  of source and copy over all bytes before rename; removal verifies the
+  file is actually gone.
+- **Auto-restore timer:** not applicable (no auto-revert).
+
+## Visual overflow audit (2026-12-17)
+
+- `tools/ui-smoke.js` extended with the hostile-seed overflow audit:
+  every view at 800x600, 1024x768, 1280x800, each also at 22px root font
+  (plus the retained 420px document check, long-font preview and install
+  modal at 800x600/22px); stub now seeds a long unbroken family/style/
+  format, long paths/preview text and huge summary counts. Found: the
+  library format-filter `<select>` sized to its longest option and
+  overflowed the document by 320px at 420px. Fix: controls cap at
+  `max-width:100%`/`min-width:0`, search input and card grid tracks use
+  `min(...,100%)`. Lesson: a select's intrinsic width is hostile-data
+  controlled unless capped. Re-audit: all 73 smoke checks pass.
+- **Residual (re-audit):** a cancelled job settling after its `jobId` was
+  reused deleted the new child's tracking record. Fix: settle deletes only
+  when the recorded child is the settling child (identity check).
+
+- **Permanent-test audit group D 2026-12-17:** claim + SHA-256 whole-copy
+  read-back already existed; the 20,000-font cap was silent and `listFonts`
+  ran unbounded concurrent `lstat` over every font. Fix:
+  `parseFcListMeta` truncated/total surfaced in UI, lstat in batches of 64.
+  Regression: `tests/permanent-audit.test.mjs`. Real fontconfig cache
+  refresh on a real Ubuntu desktop remains untested (E4 pending).

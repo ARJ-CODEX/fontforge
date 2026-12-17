@@ -2,8 +2,8 @@
 /* FontForge in-app guide by A.R.J. Mirrors GUIDE.md. */
 window.FONTFORGE_GUIDE = [
   ['Install and start',
-   'AppImage: make the file executable (chmod +x FontForge-1.0.0-linux-x86_64.AppImage), then run it. ' +
-   'Debian package: sudo apt install ./FontForge-1.0.0-linux-amd64.deb, then launch FontForge from the applications menu. ' +
+   'AppImage: make the file executable (chmod +x FontForge-1.0.1-linux-x86_64.AppImage), then run it. ' +
+   'Debian package: sudo apt install ./FontForge-1.0.1-linux-amd64.deb, then launch FontForge from the applications menu. ' +
    'Verify downloads with sha256sum -c SHA256SUMS.txt before installing. Packages are unsigned; the checksums are the integrity check. ' +
    'FontForge needs fontconfig (fc-list and fc-cache), which is present on standard Ubuntu desktops.'],
   ['Font Library',
@@ -67,4 +67,6 @@ window.FONTFORGE_GUIDE = [
    'A.R.J remains the owner. No credit is added without verification and explicit consent.'],
   ['License',
    'Proprietary A.R.J License. See the LICENSE file in the repository.'],
+  ['Closing the app',
+   'Closing FontForge always asks first: choose Stay to keep using the app, or Exit to close it. If something could be lost or interrupted — for example a font install, removal, or cache refresh that is still running — the dialog says exactly what will happen before you decide. Stay is the safe default. Cleanup runs only after you confirm Exit, so no helper processes, timers, or half-finished operations are left behind. Moving between views inside the app stays immediate unless unsaved data or a running operation would be affected.'],
 ];

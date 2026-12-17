@@ -6,7 +6,7 @@ const api = window.fontForge;
 const PAGE = 120;
 
 const state = {
-  fonts: [], duplicates: [], summary: null, ok: false, userFontDir: '',
+  fonts: [], duplicates: [], summary: null, ok: false, userFontDir: '', truncated: false, totalFonts: 0,
   selectedId: null, shown: PAGE, view: 'library', history: [],
   settings: { reducedMotion: false, previewText: '', previewSize: 40, previewWeight: 400, favorites: [] },
   italic: false, loading: false, jobId: null,
@@ -358,7 +358,9 @@ function renderAll() {
   $('#userDirNote').textContent = state.userFontDir
     ? 'User fonts install into ' + state.userFontDir : '';
   $('#sourceNote').textContent = state.ok
-    ? state.fonts.length.toLocaleString('en-US') + ' fonts via fc-list' : 'fc-list unavailable';
+    ? state.fonts.length.toLocaleString('en-US') + ' fonts via fc-list' +
+      (state.truncated ? ' (list truncated from ' + Number(state.totalFonts || 0).toLocaleString('en-US') + ')' : '')
+    : 'fc-list unavailable';
 }
 
 async function saveSettings() {
@@ -385,6 +387,8 @@ async function refresh() {
     const result = await api.list(state.jobId);
     state.ok = result.ok === true;
     state.fonts = result.fonts || [];
+    state.truncated = result.truncated === true;
+    state.totalFonts = result.totalFonts || state.fonts.length;
     state.duplicates = result.duplicates || [];
     state.summary = result.summary || null;
     state.userFontDir = result.userFontDir || state.userFontDir;
@@ -414,6 +418,10 @@ async function refresh() {
 }
 
 async function installFlow() {
+  arjActionRunning = true;
+  try { return await installFlowInner(); } finally { arjActionRunning = false; }
+}
+async function installFlowInner() {
   const result = await api.install();
   if (result.canceled) { toast('Install cancelled. Nothing was changed.'); return; }
   if (result.needsConfirm) {
@@ -437,6 +445,10 @@ async function reportInstall(result) {
 }
 
 async function removeFont(font) {
+  arjActionRunning = true;
+  try { return await removeFontInner(font); } finally { arjActionRunning = false; }
+}
+async function removeFontInner(font) {
   const fileName = font.file.split('/').pop();
   const confirmed = await openModal({
     title: 'Remove user font?',
@@ -455,6 +467,10 @@ async function removeFont(font) {
 }
 
 async function exportFlow(kind) {
+  arjActionRunning = true;
+  try { return await exportFlowInner(kind); } finally { arjActionRunning = false; }
+}
+async function exportFlowInner(kind) {
   const result = await api.exportList(kind);
   if (result.canceled) { toast('Export cancelled.'); return; }
   if (!result.ok) { toast(result.error || 'Export failed.'); return; }
@@ -518,3 +534,17 @@ function renderGuide() {
   showView('library', false);
   await refresh();
 })();
+
+/* Back/close law (2026-12-17): report unsaved/running state to the
+   main process, which asks Stay/Exit before the window closes. */
+let arjActionRunning = false;
+window.__arjCloseState = () => {
+  const details = [];
+  const running = arjActionRunning || state.loading;
+  if (arjActionRunning) details.push('A font install, removal, or export is still running and will be stopped.');
+  else if (state.loading) details.push('The font list refresh is still running and will be stopped.');
+  if (!$('#modalWrap').hidden) details.push('A confirmation is open; exiting cancels it and changes nothing.');
+  if ($('#optMotion').checked !== !!state.settings.reducedMotion)
+    details.push('Settings changes have not been saved.');
+  return { dirty: details.length > 0 && !running, running, detail: details.join(' ') };
+};

@@ -17,9 +17,12 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
 .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .icon-btn{background:var(--surface2);color:var(--gold2);border:1px solid var(--line);
   width:44px;height:44px;border-radius:10px;font-size:20px;cursor:pointer}
+/* Overflow audit 2026-12-17: controls must never size to their longest
+   option/label and widen the panel or page. */
 select,input[type=search],input[type=number]{background:var(--surface2);color:var(--text);
-  border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:15px;min-height:44px}
-input[type=search]{flex:1;min-width:220px}
+  border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:15px;min-height:44px;
+  max-width:100%;min-width:0}
+input[type=search]{flex:1;min-width:min(220px,100%)}
 .btn{border:1px solid var(--line);background:var(--surface2);color:var(--text);
   padding:10px 16px;border-radius:10px;font-size:15px;cursor:pointer;min-height:44px;
   transition:transform .15s ease,background .15s ease,border-color .15s ease}
@@ -139,7 +142,7 @@ input[type=number]{width:84px}
 @media(max-width:560px){.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
   .titles p{display:none}.logo{width:36px;height:36px}}
 /* Card values such as IPv4 addresses should not wrap mid-address. */
-.cards{grid-template-columns:repeat(auto-fit,minmax(184px,1fr))}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr))}
 .card .value{font-size:27px;overflow-wrap:normal;word-break:keep-all}
 /* FontForge additions by A.R.J */
 .font-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;

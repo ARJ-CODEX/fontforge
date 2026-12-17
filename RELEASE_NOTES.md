@@ -1,3 +1,18 @@
+# FontForge 1.0.1 — Release Notes
+
+Release date: December 17, 2026
+
+Permanent-test audit: the font-list cap now reports truncation with the true total, and font file checks run in bounded batches.
+Owner and author: A.R.J
+
+Back/close law update: closing the window now asks Stay/Exit first (Stay is the default), with stronger wording naming anything unsaved or still running (a font install, removal, or cache refresh that is still running). Cleanup runs only after Exit is confirmed, so no zombie or orphaned processes are left behind. Internal navigation stays immediate unless unsaved data or a running operation would be affected.
+
+Assets: `FontForge-1.0.1-linux-x86_64.AppImage`, `FontForge-1.0.1-linux-amd64.deb`, and `SHA256SUMS`. Builds are **unsigned**; verify the checksums before running. Existing settings and user data are preserved.
+
+Similar-bug audit hardening: fontconfig commands run in their own process group and are group-killed on cancel/timeout/quit, a reused job id can no longer overwrite a running child's tracking record, install/remove are serialized, installed fonts are verified by full SHA-256 read-back, sources under /proc, /sys and /dev are refused, and settings saves use unique temporary files.
+
+---
+
 # FontForge 1.0.0 — Release Notes
 
 Owner and author: A.R.J. FORGE brand. Official GitHub: https://github.com/ARJ-CODEX
