@@ -173,3 +173,12 @@ textarea{background:var(--surface2);color:var(--text);border:1px solid var(--lin
 .modal input[type=text]{width:100%;margin:10px 0}
 label.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:min(220px,100%)}
 label.field>span{color:var(--muted);font-size:14px}
+
+/* Scrollability audit 2026-12-18: the fixed-height drawer had no
+   overflow-y, so nav items below the window height were unreachable
+   (no scroller). Let the drawer scroll internally. */
+.drawer{overflow-y:auto}
+/* Same audit: the modal had no max-height/overflow, so a tall
+   dialog was clipped above and below the window with no way to
+   reach its buttons. Cap it and scroll internally. */
+.modal{max-height:88vh;overflow-y:auto}

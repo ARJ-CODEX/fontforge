@@ -1,5 +1,10 @@
 # Changelog — FontForge
 
+## 1.0.2 — December 18, 2026
+
+- Scrollability audit fix (2026-12-18): the navigation drawer now scrolls internally (`overflow-y: auto`), so menu items below the window height are reachable at short window heights and larger font sizes. The confirmation modal now caps its height at 88vh and scrolls internally, so a tall dialog can no longer clip its buttons off-screen.
+- Guide and version references updated. Native Linux AppImage and `.deb` rebuilt, unsigned, with SHA256SUMS. Real Ubuntu desktop hardware testing is still pending.
+
 ## 1.0.1 — December 17, 2026
 
 - Similar-bug audit hardening: process-group runner with exit-settle and group kill, duplicate/reused job ids cannot overwrite or delete a running child's record, serialized install/remove, full SHA-256 read-back verification, /proc, /sys and /dev sources refused after realpath, and unique temporary files.

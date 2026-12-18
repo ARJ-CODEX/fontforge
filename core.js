@@ -254,7 +254,7 @@ function buildExportText(fonts, meta) {
 function buildExportJson(fonts, meta) {
   const m = meta || {};
   return {
-    app: 'FontForge', version: '1.0.1', owner: 'A.R.J',
+    app: 'FontForge', version: '1.0.2', owner: 'A.R.J',
     exportedAt: m.exportedAt || null,
     count: fonts.length,
     summary: summarize(fonts, m.favorites || []),
