@@ -52,7 +52,13 @@ test('install verifies full copy; concurrent install refused; /proc source refus
   const home = path.join(root, 'home'); const incoming = path.join(root, 'in');
   await fsp.mkdir(home); await fsp.mkdir(incoming);
   const src = await fakeFont(incoming, 'AuditTest.ttf');
-  const opts = { home, skipCache: true };
+  // Install now requires fontconfig to parse a family (fc-query); the
+  // synthetic fixture is not a real font, so inject a fake fc-query
+  // the same way other tests inject fc-list. Real-font validation is
+  // covered in tests/self-hunt.test.mjs and the simulation.
+  const fcQueryBin = path.join(root, 'fc-query');
+  await fsp.writeFile(fcQueryBin, '#!/bin/sh\necho AuditTest\n', { mode: 0o755 });
+  const opts = { home, skipCache: true, fcQueryBin };
   const [r1, r2] = await Promise.all([
     engine.installFont(src, opts), engine.installFont(src, opts)]);
   assert.equal([r1, r2].filter(r => r.ok).length, 1, 'exactly one concurrent install succeeds');

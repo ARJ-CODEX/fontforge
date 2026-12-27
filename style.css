@@ -182,3 +182,30 @@ label.field>span{color:var(--muted);font-size:14px}
    dialog was clipped above and below the window with no way to
    reach its buttons. Cap it and scroll internally. */
 .modal{max-height:88vh;overflow-y:auto}
+/* Large-list smoothness: off-screen rows skip layout/paint until
+   scrolled near, so paging to thousands of font samples stays fluid.
+   No backdrop blur or infinite animation anywhere in this sheet;
+   motion is transform/opacity only. */
+.font-row{content-visibility:auto;contain-intrinsic-size:auto 118px}
+
+/* A.R.J links footer + drawer (2026-12-27) */
+.arj-footer{position:fixed;left:0;right:0;bottom:0;z-index:35;background:linear-gradient(180deg,#17171c,#0e0e11);border-top:1px solid var(--line);padding:8px 12px 6px;text-align:center}
+.arj-links{display:flex;align-items:center;justify-content:center;gap:14px}
+.arj-links a{width:44px;height:44px;flex:none;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#f6d365;background:linear-gradient(160deg,#23232f,#101016);border:1px solid rgba(232,183,58,.55);box-shadow:0 8px 20px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,240,190,.28);transition:transform .18s ease}
+.arj-links a:hover{transform:translateY(-2px) scale(1.04);border-color:#e01e2b}
+.arj-links a:active{transform:scale(.93)}
+.arj-links svg{width:24px;height:24px;fill:currentColor}
+.arj-links img{width:100%;height:100%;object-fit:cover;display:block}
+.arj-copy{margin:4px 0 0;color:var(--muted);font-size:13px}
+.drawer-foot .arj-links{margin:14px 0 2px}
+.drawer-foot .arj-copy{text-align:center}
+main{padding-bottom:118px}
+.toast{bottom:104px}
+@media(prefers-reduced-motion:reduce){.arj-links a{transition:none}}
+/* RTL preview + glyph map + compare (2026-12-27) */
+.font-sample,.preview-big,.preview-sizes p,.compare-sample{unicode-bidi:plaintext;overflow-wrap:anywhere}
+#previewText{unicode-bidi:plaintext}
+.glyph-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.glyph-cell{min-height:52px;font-size:24px;background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:10px;cursor:pointer;overflow:hidden}
+.glyph-cell:hover{border-color:var(--gold)}
+.compare-sample{font-size:34px;line-height:1.35;margin:8px 0}

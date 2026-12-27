@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FontForge</title>
 <link rel="stylesheet" href="style.css">
@@ -12,7 +12,7 @@
   <button id="hamburger" class="icon-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="drawer">☰</button>
   <button id="backBtn" class="btn ghost small" aria-label="Go back to the previous view" disabled>← Back</button>
   <img src="icon-192.png" alt="" class="logo">
-  <div class="titles"><h1>FontForge</h1><p>Linux font manager by A.R.J</p></div>
+  <div class="titles"><h1>FontForge</h1><p>Linux font manager</p></div>
   <div class="top-actions">
     <button id="installBtn" class="btn primary">Install font…</button>
     <button id="refreshBtn" class="btn ghost">Refresh</button>
@@ -27,10 +27,12 @@
   <button class="nav-item" data-view="preview">Preview &amp; Details</button>
   <button class="nav-item" data-view="duplicates">Duplicates</button>
   <button class="nav-item" data-view="favorites">Favorites</button>
+  <button class="nav-item" data-view="collections">Collections</button>
+  <button class="nav-item" data-view="compare">Compare</button>
   <button class="nav-item" data-view="guide">Guide</button>
   <button class="nav-item" data-view="settings">Settings</button>
   <button class="nav-item" data-view="pro">Pro &amp; Sponsor</button>
-  <p class="drawer-foot">FORGE · A.R.J<br><span id="sourceNote"></span></p>
+  <div class="drawer-foot"><span id="sourceNote"></span><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></div>
 </nav>
 <div id="scrim" class="scrim" hidden></div>
 
@@ -47,7 +49,7 @@
     <div class="panel">
       <div class="panel-head"><h2>Installed fonts</h2><span class="muted" id="listCount"></span></div>
       <div class="row-gap wrap">
-        <input id="search" type="search" placeholder="Search family, style, or file" aria-label="Search fonts">
+        <input id="search" type="search" maxlength="120" placeholder="Search family, style, or file" aria-label="Search fonts">
         <label class="sr" for="scopeFilter">Scope filter</label>
         <select id="scopeFilter" aria-label="Scope filter">
           <option value="all">All scopes</option><option value="user">User fonts</option>
@@ -64,6 +66,8 @@
       <div class="row-gap wrap">
         <button class="btn ghost small" id="exportText">Export list (text)</button>
         <button class="btn ghost small" id="exportJson">Export list (JSON)</button>
+        <button class="btn ghost small" id="exportSpecimen">Export specimen (HTML)</button>
+        <button class="btn ghost small" id="installBatchBtn">Install multiple fonts (up to 200)…</button>
         <span class="muted small" id="userDirNote"></span>
       </div>
       <div id="fontList"><p class="muted">Loading fonts…</p></div>
@@ -80,8 +84,8 @@
         <button class="btn ghost small" data-goto="library">Back to library</button></div>
       <p class="muted" id="previewHint">Select a font in the library to preview it here with your own text.</p>
       <div class="row-gap wrap">
-        <label class="field"><span>Preview text</span>
-          <textarea id="previewText" maxlength="200" aria-label="Preview text"></textarea></label>
+        <label class="field"><span>Preview text (up to 200 characters)</span>
+          <textarea id="previewText" maxlength="200" dir="auto" aria-label="Preview text"></textarea></label>
       </div>
       <div class="row-gap wrap">
         <label class="field"><span>Size: <output id="sizeOut"></output></span>
@@ -96,10 +100,22 @@
           </select></label>
         <label class="check"><input type="checkbox" id="previewItalic"> Italic</label>
       </div>
-      <div class="preview-big" id="previewBig" aria-label="Large font preview"></div>
+      <div class="row-gap wrap" id="axesRow" aria-label="Variable font axes">
+        <label class="field"><span>Variable weight <output id="axisWghtOut">400</output></span>
+          <input id="axisWght" type="range" min="100" max="900" step="1" value="400" aria-label="Variable font weight axis"></label>
+        <label class="field"><span>Variable width <output id="axisWdthOut">100</output></span>
+          <input id="axisWdth" type="range" min="50" max="125" step="1" value="100" aria-label="Variable font width axis"></label>
+        <label class="field"><span>Variable slant <output id="axisSlntOut">0</output></span>
+          <input id="axisSlnt" type="range" min="-15" max="0" step="1" value="0" aria-label="Variable font slant axis"></label>
+      </div>
+      <div class="preview-big" id="previewBig" dir="auto" aria-label="Large font preview"></div>
       <div class="preview-sizes" id="previewSizes"></div>
     </div>
     <div class="panel" id="detailPanel" hidden></div>
+    <div class="panel"><h2>Character map</h2>
+      <p class="muted small">Characters rendered in the selected font. A character the font
+        does not contain falls back to another font. Select a character to copy it.</p>
+      <div id="glyphMap" class="glyph-map" dir="auto"></div></div>
   </section>
 
   <section id="view-duplicates" class="view" hidden>
@@ -116,9 +132,31 @@
   <section id="view-favorites" class="view" hidden>
     <div class="panel">
       <div class="panel-head"><h2>Favorite families</h2><span class="muted" id="favCount"></span></div>
-      <p class="muted small">Favorites are stored on this device only. Use the star button on any font
-        in the library to add or remove its family.</p>
+      <p class="muted small">Favorites are stored on this device only (up to 500 families). Use the star
+        button on any font in the library to add or remove its family.</p>
       <div id="favList"><p class="muted">Loading…</p></div>
+    </div>
+  </section>
+
+  <section id="view-collections" class="view" hidden>
+    <div class="panel"><h2>Collections</h2>
+      <p class="muted small">Named sets of font families for projects (up to 50 collections,
+        500 families each, names up to 60 characters). Collections are stored
+        on this device only and are included in library backups.</p>
+      <div class="row-gap wrap">
+        <input id="collectionName" type="text" maxlength="60" placeholder="New collection name" aria-label="New collection name">
+        <button class="btn primary" id="createCollection">Create collection</button>
+      </div>
+      <div id="collectionList"><p class="muted">Loading…</p></div>
+    </div>
+  </section>
+
+  <section id="view-compare" class="view" hidden>
+    <div class="panel"><h2>Compare fonts</h2>
+      <p class="muted small">Add up to four fonts from Preview &amp; Details and compare the
+        same text side by side. Arabic and Persian text is shown right-to-left automatically.</p>
+      <div class="row-gap wrap"><button class="btn ghost" id="clearCompare">Clear comparison</button></div>
+      <div id="compareList"><p class="muted">No fonts in the comparison yet.</p></div>
     </div>
   </section>
 
@@ -129,15 +167,17 @@
   <section id="view-settings" class="view" hidden>
     <div class="panel"><h2>Settings</h2>
       <label class="check block"><input type="checkbox" id="optMotion"> Reduce motion (disable animations)</label>
-      <p class="muted small">Preview text, size, weight, favorites, and this setting are saved on this
-        device only. FontForge works fully offline and sends no telemetry.</p>
+      <p class="muted small">Preview text, size, weight, favorites, collections, and this setting are
+        saved on this device only. FontForge works fully offline and sends no telemetry.</p>
+      <div class="row-gap wrap"><button class="btn ghost" id="backupExport">Back up library settings…</button>
+        <button class="btn ghost" id="backupImport">Restore library settings…</button></div>
       <div class="row-gap"><button class="btn primary" id="saveSettings">Save settings</button>
         <span class="muted" id="settingsMsg" role="status"></span></div>
     </div>
     <div class="panel"><h2>About</h2>
-      <p>FontForge 1.0.2 · FORGE brand · Owner and author: A.R.J</p>
+      <p>FontForge 1.0.3 · FORGE brand · Owner and author: A.R.J</p>
       <p class="muted small">Native Linux packages only (AppImage and Debian package), unsigned.
-        Verify downloads with the published SHA256SUMS.txt checksums.</p>
+        Verify downloads with the published SHA256SUMS checksums.</p>
       <button class="btn ghost" id="githubBtn">Official GitHub: ARJ-CODEX</button>
     </div>
   </section>
@@ -154,6 +194,7 @@
   </section>
 </main>
 
+<footer class="arj-footer"><nav class="arj-links" aria-label="A.R.J links"><a href="https://github.com/ARJ-CODEX" target="_blank" rel="noopener noreferrer" aria-label="A.R.J on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><a href="https://arj-apps.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="A.R.J apps" title="A.R.J apps"><img src="arj-home.webp" alt=""></a><a href="https://arj-donate.pages.dev" target="_blank" rel="noopener noreferrer" aria-label="Support A.R.J" title="Support A.R.J"><img src="arj-donate.webp" alt=""></a></nav><p class="arj-copy">© A.R.J</p></footer>
 <div id="modalWrap" class="modal-wrap" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <h2 id="modalTitle"></h2>

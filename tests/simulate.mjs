@@ -27,9 +27,33 @@ const env = { ...process.env, HOME: home, XDG_CACHE_HOME: path.join(home, '.cach
   XDG_DATA_HOME: path.join(home, '.local', 'share') };
 const opts = { home, env };
 
-// Fixture: a real small TrueType font already on the system.
-const fixtureSrc = '/usr/share/fonts/truetype/noto/NotoSansLycian-Regular.ttf';
-check('fixture font exists', fs.existsSync(fixtureSrc), fixtureSrc);
+// Fixture: any real TrueType font already on the system. Search common
+// locations instead of hard-coding one distribution's font package, so
+// the simulation is reproducible off the author's system.
+function findFixtureFont() {
+  const roots = ['/usr/share/fonts', '/usr/local/share/fonts',
+    path.join(os.homedir(), '.local', 'share', 'fonts')];
+  for (const rootDir of roots) {
+    const stack = [rootDir];
+    while (stack.length) {
+      const dir = stack.pop();
+      let entries;
+      try { entries = fs.readdirSync(dir, { withFileTypes: true }); }
+      catch { continue; }
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) stack.push(full);
+        else if (/\.ttf$/i.test(e.name)) {
+          try { if (fs.statSync(full).size >= 128) return full; } catch {}
+        }
+      }
+    }
+  }
+  return null;
+}
+const fixtureSrc = findFixtureFont();
+check('fixture font exists', !!fixtureSrc, fixtureSrc || 'no .ttf found');
+if (!fixtureSrc) { console.log('simulate: ' + checks + ' checks, ' + failures + ' failures'); process.exit(1); }
 const fixture = path.join(incoming, 'NotoSansLycian-Regular.ttf');
 await fsp.copyFile(fixtureSrc, fixture);
 
@@ -82,11 +106,13 @@ try {
     userFonts.map(f => f.family).join(', '));
   check('installed font has size and format',
     userFonts.every(f => f.sizeBytes > 0 && f.format));
-  const found = core.filterFonts(listed.fonts, { query: 'lycian', scope: 'user' });
-  check('search finds installed font', found.length >= 1);
+  const installedFamily = userFonts.length ? userFonts[0].family : '';
+  const found = core.filterFonts(listed.fonts,
+    { query: installedFamily.toLowerCase(), scope: 'user' });
+  check('search finds installed font', found.length >= 1, installedFamily);
   check('duplicate detected (user copy + system original)',
-    listed.duplicates.some(g => g.family.toLowerCase().includes('lycian')),
-    JSON.stringify(listed.duplicates.filter(g => g.family.toLowerCase().includes('lycian'))));
+    listed.duplicates.some(g => g.family === installedFamily),
+    JSON.stringify(listed.duplicates.filter(g => g.family === installedFamily)));
 
   // Overwrite requires confirmation; cancel path leaves file untouched.
   const before = await fsp.readFile(r.dest);

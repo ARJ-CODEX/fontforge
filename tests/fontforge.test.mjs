@@ -62,7 +62,7 @@ test('filterFonts search, scope, format, favorites, sort', () => {
 test('validateFontMagic accepts real magics and rejects fakes', () => {
   const ttf = Buffer.from([0x00, 0x01, 0x00, 0x00, 0, 0]);
   const otto = Buffer.from('OTTOxxxx');
-  const woff2 = Buffer.from('wOF2xxxx');
+  const woff2 = Buffer.concat([Buffer.from('wOF2'), Buffer.alloc(44)]);
   const elf = Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0]);
   assert.equal(core.validateFontMagic(ttf, 'ttf').ok, true);
   assert.equal(core.validateFontMagic(otto, 'otf').ok, true);
@@ -131,7 +131,7 @@ test('export builders contain real data and counts', () => {
   const fonts = core.parseFcList(SAMPLE, '/home/u');
   fonts.forEach(f => { f.sizeBytes = 2048; });
   const text = core.buildExportText(fonts, { exportedAt: '2026-12-16T00:00:00.000Z' });
-  assert.ok(text.includes('FontForge font list by A.R.J'));
+  assert.ok(text.includes('FontForge font list'));
   assert.ok(text.includes('Alpha — Bold'));
   assert.ok(text.includes('2 KiB'));
   const json = core.buildExportJson(fonts, { exportedAt: 'x', favorites: ['Alpha'] });

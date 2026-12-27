@@ -85,3 +85,43 @@ The first deb build failed in fpm with `No space left on device` because this ma
   `parseFcListMeta` truncated/total surfaced in UI, lstat in batches of 64.
   Regression: `tests/permanent-audit.test.mjs`. Real fontconfig cache
   refresh on a real Ubuntu desktop remains untested (E4 pending).
+
+## Deep self bug-hunt (2026-12-25, before external review)
+
+- **UTF-8 chunk boundary:** `runProcess` accumulated pipe chunks with
+  `out += d` / `d.toString()`, corrupting any multi-byte character split
+  across chunks (family names, paths) into U+FFFD — the DiskForge blocker
+  class. Fix: `StringDecoder` for stdout and stderr, flushed at settle,
+  byte-counted caps. Regression: 1-byte-chunk round-trip test.
+- **PATH hijack:** tool resolution trusted the first absolute PATH entry,
+  so a user-writable `~/bin/fc-list` would execute instead of the system
+  tool; child processes also inherited `LD_PRELOAD` and the polluted
+  PATH. Fix: fixed trusted directory list only (root-owned,
+  non-writable), loader/runtime injection variables stripped, fixed PATH
+  pinned for children.
+- **Magic bytes are not validation:** a file with a TrueType header and
+  garbage tables installed "successfully" yet never appeared in
+  `fc-list`. Fix: `fc-query` must parse a real family before copying;
+  corrupt files are refused with nothing installed.
+- **Removal scope:** any regular file inside a user fonts directory
+  (notes, caches) could be deleted with exact-name confirmation. Fix:
+  font-extension allowlist, identity/containment re-pinned immediately
+  before unlink, and `fc-cache` refreshes the directory that changed
+  (`~/.fonts` removals previously refreshed only the primary directory).
+- **Confirmation drift:** the overwrite confirmation was not pinned to
+  the reviewed source bytes, and a destination appearing after the check
+  could be silently overwritten. Fix: SHA-256 source pin through the
+  confirmation, pre-rename symlink/destination rechecks, fsync.
+- **Silent truncation:** exports did not disclose the 20,000-font cap;
+  duplicate groups carried unbounded file lists. Fix: truncation and
+  true total in text/JSON exports and toast, capped disclosed lists.
+- **Renderer:** double-opening a modal hung the first flow forever;
+  preview text could not be cleared (snapped back to the default) and
+  apostrophes were stripped from preview text and family names; a
+  refresh requested during a refresh left a stale post-install list;
+  the 501st favorite silently vanished with a wrong toast. Fix:
+  single-instance modal with focus trap/return and backdrop cancel,
+  busy guards, refresh queueing, focus preservation, honest caps.
+- **Repo hygiene:** `package-lock.json` was missing (`npm ci` impossible)
+  and `.gitignore` did not cover `release/` or package binaries; no CI
+  workflow. All added; public docs no longer carry pending-testing text.

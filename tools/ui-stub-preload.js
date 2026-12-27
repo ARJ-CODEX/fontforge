@@ -18,11 +18,13 @@ const fonts = [
   font('/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf', 'DejaVu Sans', 'Bold', 'TrueType', 'system', 705000),
   font('/usr/share/fonts/hostile/' + hostile + '.ttf', hostile, 'Regular', 'TrueType', 'system', 50000),
   font('/opt/fonts/Gamma.woff2', 'Gamma', 'Italic', 'WOFF2', 'other', 30000),
+  font('/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf', 'Noto Naskh Arabic', 'Regular', 'TrueType', 'system', 200000),
   font('/usr/share/fonts/' + LONG + '/' + LONG + '.ttf', LONG, 'Bold-' + LONG,
     'TrueType-' + LONG, 'other', 9876543210987),
 ];
 let settings = { reducedMotion: false, previewText: LONG + ' 0123456789',
-  previewSize: 40, previewWeight: 400, favorites: ['DejaVu Sans', LONG] };
+  previewSize: 40, previewWeight: 400, favorites: ['DejaVu Sans', LONG],
+  collections: [{ name: 'Project', families: ['DejaVu Sans', 'Noto Naskh Arabic'] }] };
 contextBridge.exposeInMainWorld('fontForge', {
   list: async () => ({ ok: true, fonts,
     summary: { total: 123456789, families: 98765432, user: 1234567,
@@ -41,10 +43,19 @@ contextBridge.exposeInMainWorld('fontForge', {
     fileName: 'Alpha-Bold.ttf',
     error: 'Alpha-Bold.ttf already exists in your fonts directory. ' + LONG }),
   installConfirm: async () => ({ ok: true, fileName: 'Alpha-Bold.ttf', sizeBytes: 120000, cacheWarning: null }),
+  installCancel: async () => ({ ok: true }),
   remove: async () => ({ ok: true, cacheWarning: null }),
   exportList: async () => ({ ok: true, filePath: '/tmp/' + LONG + '/fontforge-fonts.txt', count: 123456789 }),
   settingsGet: async () => settings,
   settingsSet: async s => { settings = { ...settings, ...s }; return settings; },
   cancel: async () => ({ ok: true }),
   openGithub: async () => {},
+  installBatch: async () => ({ ok: true, installed: ['A.ttf'], skipped: [], failed: [], total: 1 }),
+  fontInfo: async () => ({ ok: true, faces: [{ family: 'DejaVu Sans', style: 'Book',
+    fullName: 'DejaVu Sans', format: 'TrueType', version: '2.37', copyright: 'Test copyright',
+    license: 'Test license', foundry: 'Test', variable: false, charsetRanges: '' }] }),
+  backupExport: async () => ({ ok: true, filePath: '/tmp/backup.json' }),
+  backupImport: async () => ({ ok: true, settings }),
+  copyText: async () => ({ ok: true }),
+  onBatchProgress: () => {},
 });

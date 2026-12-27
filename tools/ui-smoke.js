@@ -67,7 +67,7 @@ app.whenReady().then(async () => {
       console.log('      screenshot: ' + file);
     }
   }
-  const views = ['library', 'preview', 'duplicates', 'favorites', 'guide', 'settings', 'pro'];
+  const views = ['library', 'preview', 'duplicates', 'favorites', 'collections', 'compare', 'guide', 'settings', 'pro'];
   for (const rootFont of ['', '22px']) {
     for (const [w, h] of [[800, 600], [1024, 768], [1280, 800]]) {
       win.setSize(w, h);
@@ -220,6 +220,59 @@ app.whenReady().then(async () => {
   check('pro placeholder has no checkout',
     await js(`document.querySelector('[data-view="pro"]').click(), true`) &&
     await js(`document.body.innerText.includes('not available yet')`));
+
+  // Fresh4: collections, compare, glyph map, RTL Arabic preview, footer.
+  await js(`document.querySelector('[data-view="collections"]').click()`);
+  await sleep(200);
+  check('collections view lists seeded collection',
+    await js(`document.body.innerText.includes('Project') && document.body.innerText.includes('Noto Naskh Arabic')`));
+  await js(`document.querySelector('[data-view="library"]').click()`);
+  await sleep(200);
+  await js(`[...document.querySelectorAll('#fontList .font-row')]
+    .find(r => r.textContent.includes('Noto Naskh Arabic')).click()`);
+  await sleep(200);
+  await js(`(() => { const t = document.querySelector('#previewText');
+    t.value = 'سلام دنیا، این یک آزمون است ۱۲۳';
+    t.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await sleep(300);
+  check('Arabic preview is RTL (computed direction)',
+    await js(`getComputedStyle(document.querySelector('#previewBig')).direction === 'rtl'`));
+  check('glyph map renders Arabic characters',
+    await js(`document.querySelectorAll('.glyph-cell').length > 100 &&
+      document.querySelector('#glyphMap').textContent.includes('س')`));
+  check('variable axes sliders present',
+    await js(`!!document.querySelector('#axisWght') && !!document.querySelector('#axisWdth')`));
+  await js(`(() => { const w = document.querySelector('#previewWeight');
+    w.value = '700'; w.dispatchEvent(new Event('input', { bubbles: true }));
+    const i = document.querySelector('#previewItalic');
+    i.checked = true; i.dispatchEvent(new Event('input', { bubbles: true }));
+    return true; })()`);
+  await sleep(300);
+  check('weight/italic drive variable axes (wght 700, slnt -12)',
+    await js(`document.querySelector('#axisWght').value === '700' &&
+      document.querySelector('#axisSlnt').value === '-12' &&
+      document.querySelector('#previewBig').style.fontVariationSettings.includes('"wght" 700')`));
+  await js(`document.querySelector('.glyph-cell').click()`);
+  await sleep(200);
+  check('character map click-to-copy reports success',
+    await js(`document.querySelector('#toast').textContent.startsWith('Copied ')`));
+  await js(`[...document.querySelectorAll('#detailPanel button')]
+    .find(b => b.textContent === 'Add to comparison').click()`);
+  await js(`document.querySelector('[data-view="compare"]').click()`);
+  await sleep(200);
+  check('compare view shows added font with RTL sample',
+    await js(`document.body.innerText.includes('Noto Naskh Arabic') &&
+      getComputedStyle(document.querySelector('.compare-sample')).direction === 'rtl'`));
+  check('fixed footer with three A.R.J links, no overlap of main end',
+    await js(`(() => { const f = document.querySelector('.arj-footer');
+      return f && f.querySelectorAll('.arj-links a').length === 3 &&
+        getComputedStyle(f).position === 'fixed' &&
+        f.textContent.includes('© A.R.J'); })()`));
+  await js(`document.querySelector('[data-view="preview"]').click()`);
+  await sleep(400);
+  const arShot = path.join(__dirname, '..', 'fontforge-arabic-preview.png');
+  fs.writeFileSync(arShot, (await win.capturePage()).toPNG());
+  console.log(`arabic screenshot: ${arShot}`);
 
   win.setSize(1180, 840);
   await js(`document.querySelector('[data-view="library"]').click()`);

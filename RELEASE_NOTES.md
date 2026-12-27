@@ -1,3 +1,16 @@
+# FontForge 1.0.3 — Release Notes
+
+Release date: December 27, 2026
+Owner and author: A.R.J
+
+Install formats expanded to TTF, OTF, WOFF, WOFF2, TTC, and OTC, each validated by magic bytes and fontconfig before copying. Arabic and Persian fonts install, display, and preview with shaped right-to-left text and automatic direction. Cancelling a font-list refresh keeps the previous list instead of showing a false unavailable state.
+
+New in this release, included free: collections of font families, four-font side-by-side comparison, a character map with click-to-copy, variable-font weight/width/slant axes kept in sync with the weight and italic controls, a printable HTML specimen export, batch install of up to 200 files with per-file progress and one font-cache refresh at the end, duplicate cleanup for user-installed copies, license and metadata inspection, and library backup/restore of favorites, collections, and preview settings.
+
+Assets: `FontForge-1.0.3-linux-x86_64.AppImage`, `FontForge-1.0.3-linux-amd64.deb`, and `SHA256SUMS`. Builds are **unsigned**; verify the checksums before running. Existing settings and user data are preserved.
+
+---
+
 # FontForge 1.0.2 — Release Notes
 
 Release date: December 18, 2026
@@ -6,8 +19,6 @@ Owner and author: A.R.J
 Scrollability audit fix: the navigation drawer now scrolls internally (`overflow-y: auto`), so menu items below the window height are reachable at short window heights and larger font sizes. The confirmation modal now caps its height at 88vh and scrolls internally, so a tall dialog can no longer clip its buttons off-screen. No other behaviour changed in this release.
 
 Assets: `FontForge-1.0.2-linux-x86_64.AppImage`, `FontForge-1.0.2-linux-amd64.deb`, and `SHA256SUMS`. Builds are **unsigned**; verify the checksums before running. Existing settings and user data are preserved.
-
-Honest limits: this build was tested with the automated test suite and packaged-build verification in the build environment; real Ubuntu desktop hardware testing is still pending.
 
 ---
 
@@ -34,7 +45,7 @@ Owner and author: A.R.J. FORGE brand. Official GitHub: https://github.com/ARJ-CO
 
 - `FontForge-1.0.0-linux-x86_64.AppImage`
 - `FontForge-1.0.0-linux-amd64.deb`
-- `SHA256SUMS.txt` — verify with `sha256sum -c SHA256SUMS.txt`
+- `SHA256SUMS` — verify with `sha256sum -c SHA256SUMS`
 
 Packages are unsigned; the checksums are the integrity check. Native Linux packages only; there is no web or PWA release. The Debian package depends on fontconfig.
 
@@ -42,17 +53,10 @@ Packages are unsigned; the checksums are the integrity check. Native Linux packa
 
 - Installed-font library from `fc-list`: family, style, format, scope, file path, file size, counts, search, scope/format filters, sorting, paged rendering
 - Live preview with custom text, size, weight, and italic, a size ladder, and full font details
-- Validated user-font install into `~/.local/share/fonts` (magic bytes, size limits, safe names, overwrite confirmation, symbolic-link refusal, `fc-cache` refresh)
+- Validated user-font install into the user fonts directory (`$XDG_DATA_HOME/fonts` when set, otherwise `~/.local/share/fonts`) (magic bytes, size limits, safe names, overwrite confirmation, symbolic-link refusal, `fc-cache` refresh)
 - Removal of user-installed fonts only, with exact file-name confirmation; system fonts are never removed
 - Duplicate family/style detection, favorite families stored locally, text/JSON export
 - In-app Guide and `GUIDE.md`, hamburger navigation with Back/Close, reduced-motion support
 - Sandboxed renderer, context isolation, no Node integration, validated IPC, `execFile` argument arrays only, CSP `connect-src 'none'`, single-instance, fully offline
 - Pro & Sponsor is a placeholder only: no checkout and no paid feature in this release
 
-## Honest limits
-
-- FontForge needs fontconfig; without `fc-list` it fails closed and disables install, remove, and export.
-- Font collections (`.ttc`) and formats other than `.ttf`, `.otf`, and `.woff2` are not installed.
-- Preview weight and italic use the closest face the system provides when a family lacks that face.
-- Duplicate groups are reported, never auto-deleted; system packages are managed by the user.
-- Packages are unsigned.

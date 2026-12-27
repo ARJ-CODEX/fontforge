@@ -1,5 +1,12 @@
 node_modules/
 dist/
+release/
+.build-tmp/
 rust/target/
 bin/
 *.log
+*.AppImage
+*.deb
+ui-smoke-*.png
+icon-contact-sheet.png
+__pycache__/

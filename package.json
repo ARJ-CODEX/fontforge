@@ -18,20 +18,33 @@
         "fontconfig"
       ]
     },
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
-      "main.js", "preload.js", "core.js", "engine.js",
-      "index.html", "style.css", "app.js", "guide.js",
-      "icon-192.png", "icon-512.png", "LICENSE", "GUIDE.md"
+      "main.js",
+      "preload.js",
+      "core.js",
+      "engine.js",
+      "index.html",
+      "style.css",
+      "app.js",
+      "guide.js",
+      "icon-192.png",
+      "icon-512.png",
+      "LICENSE",
+      "GUIDE.md",
+      "arj-home.webp",
+      "arj-donate.webp"
     ],
     "linux": {
       "artifactName": "FontForge-${version}-linux-${arch}.${ext}",
       "category": "Utility",
-      "description": "FontForge by A.R.J: list installed fonts with family, style, format, scope and file size, live preview with custom text, size and weight, install validated user fonts into ~/.local/share/fonts, remove user-installed fonts only, duplicate family detection, favorites, and text/JSON export. https://github.com/ARJ-CODEX",
+      "description": "FontForge: list installed fonts with family, style, format, scope and file size, live preview with custom text, size and weight, install validated user fonts (TTF, OTF, WOFF, WOFF2, TTC, OTC) into the user fonts directory, remove user-installed fonts only, collections, comparison, character map, duplicate family detection, favorites, and text/JSON/specimen export. https://github.com/ARJ-CODEX",
       "desktop": {
         "entry": {
           "Categories": "Utility;Graphics;",
-          "Comment": "Linux font manager by A.R.J",
+          "Comment": "Linux font manager",
           "Keywords": "font;fonts;typeface;preview;install;fontconfig;ubuntu;",
           "Name": "FontForge",
           "StartupWMClass": "FontForge"
@@ -40,15 +53,25 @@
       "icon": "icon-512.png",
       "maintainer": "A.R.J <ARJ-CODEX@users.noreply.github.com>",
       "syncDesktopName": true,
-      "synopsis": "Linux font manager by A.R.J.",
+      "synopsis": "Linux font manager.",
       "target": [
-        { "arch": ["x64"], "target": "AppImage" },
-        { "arch": ["x64"], "target": "deb" }
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "AppImage"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "deb"
+        }
       ]
     },
     "productName": "FontForge"
   },
-  "description": "FontForge by A.R.J: Linux font manager with installed-font listing, live preview, validated user-font install and removal, duplicate detection, favorites, and export.",
+  "description": "FontForge: Linux font manager with installed-font listing, live preview, validated user-font install and removal, collections, comparison, character map, duplicate detection, favorites, and export.",
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.0"
@@ -64,6 +87,6 @@
     "start": "electron .",
     "test": "node --test tests/*.test.mjs"
   },
-  "version": "1.0.2",
+  "version": "1.0.3",
   "desktopName": "FontForge"
 }
